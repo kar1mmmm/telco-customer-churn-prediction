@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediksi Churn Pelanggan — Pengujian Model Machine Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <h1 class="brand-title">Prediksi Churn Pelanggan</h1>
+          <p class="brand-subtitle" id="projectSubtitle">Analisis Faktor &amp; Prediksi Customer Churn Telekomunikasi | Abdul Karim Algazali (2511532029)</p>
+        </div>
+
+        <div class="header-meta" id="headerBadges">
+          <span class="meta-tag" id="modelBadge">Memuat model...</span>
+          <span class="meta-tag" id="aucBadge">ROC-AUC: -</span>
+          <span class="meta-tag" id="serverBadge">Server: 103.87.67.115 (VPS)</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs" role="tablist" aria-label="Mode Pengujian">
+        <button class="nav-tab active" data-tab="single" role="tab" aria-selected="true">
+          Prediksi Tunggal
+        </button>
+        <button class="nav-tab" data-tab="batch" role="tab" aria-selected="false">
+          Pengujian Batch
+        </button>
+        <button class="nav-tab" data-tab="eval" role="tab" aria-selected="false">
+          Evaluasi Model
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: SINGLE PREDICTION ==================== -->
+      <section id="tab-single" class="tab-panel active">
+        <!-- Quick Presets & Dataset Sampler -->
+        <div class="toolbar-card">
+          <div class="toolbar-group">
+            <span class="toolbar-label">Skenario Uji:</span>
+            <div class="preset-buttons" id="presetButtons"></div>
+          </div>
+          <div class="toolbar-divider"></div>
+          <div class="toolbar-group">
+            <span class="toolbar-label">Sampel Data Uji:</span>
+            <div class="sample-controls">
+              <select id="sampleFilter" class="select-compact" aria-label="Filter label sampel">
+                <option value="any">Acak (Semua)</option>
+                <option value="Yes">Aktual: Churn</option>
+                <option value="No">Aktual: Tidak Churn</option>
+              </select>
+              <button type="button" id="btnRandomSample" class="btn btn-secondary btn-sm">
+                Ambil Sampel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sample Ground Truth Banner (hidden by default) -->
+        <div id="sampleBanner" class="sample-banner hidden">
+          <div class="sample-banner-left">
+            <span class="badge badge-info">Data Uji</span>
+            <span>Customer ID: <strong class="mono" id="sampleCustomerId">-</strong></span>
+            <span>Label Aktual: <strong id="sampleActualLabel">-</strong></span>
+          </div>
+          <button type="button" id="btnClearSample" class="btn-link">Tutup info sampel</button>
+        </div>
+
+        <div class="single-grid">
+          <!-- Form Column -->
+          <form id="singleForm" class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2>Input Atribut Pelanggan</h2>
+                <p class="muted">Ubah atribut pelanggan di bawah ini lalu klik prediksi untuk menguji respons model secara real-time.</p>
+              </div>
+              <button type="button" id="btnResetForm" class="btn btn-ghost btn-sm">Reset Default</button>
+            </div>
+
+            <!-- Section 1: Demografi -->
+            <div class="form-section">
+              <h3 class="section-title">1. Profil Demografi &amp; Masa Langganan</h3>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="gender">Jenis Kelamin</label>
+                  <select id="gender" name="gender">
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="SeniorCitizen">Warga Senior</label>
+                  <select id="SeniorCitizen" name="SeniorCitizen">
+                    <option value="0">Tidak (0)</option>
+                    <option value="1">Ya (1)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="Partner">Memiliki Pasangan</label>
+                  <select id="Partner" name="Partner">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="Dependents">Memiliki Tanggungan</label>
+                  <select id="Dependents" name="Dependents">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </div>
+                <div class="field span-2">
+                  <div class="label-row">
+                    <label for="tenure">Lama Berlangganan (tenure)</label>
+                    <span class="value-readout mono"><span id="tenureVal">6</span> bulan</span>
+                  </div>
+                  <input type="range" id="tenure" name="tenure" min="0" max="72" value="6" />
+                  <div class="range-marks">
+                    <span>0 bln</span>
+                    <span style="left: 16.67%;">12 bln</span>
+                    <span style="left: 33.33%;">24 bln</span>
+                    <span style="left: 66.67%;">48 bln</span>
+                    <span>72 bln</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Layanan -->
+            <div class="form-section">
+              <h3 class="section-title">2. Layanan Telekomunikasi</h3>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="PhoneService">Phone Service</label>
+                  <select id="PhoneService" name="PhoneService">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="MultipleLines">Multiple Lines</label>
+                  <select id="MultipleLines" name="MultipleLines">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No phone service">No phone service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="InternetService">Internet Service</label>
+                  <select id="InternetService" name="InternetService">
+                    <option value="Fiber optic">Fiber optic</option>
+                    <option value="DSL">DSL</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="OnlineSecurity">Online Security</label>
+                  <select id="OnlineSecurity" name="OnlineSecurity" class="internet-addon">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="OnlineBackup">Online Backup</label>
+                  <select id="OnlineBackup" name="OnlineBackup" class="internet-addon">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="DeviceProtection">Device Protection</label>
+                  <select id="DeviceProtection" name="DeviceProtection" class="internet-addon">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="TechSupport">Tech Support</label>
+                  <select id="TechSupport" name="TechSupport" class="internet-addon">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="StreamingTV">Streaming TV</label>
+                  <select id="StreamingTV" name="StreamingTV" class="internet-addon">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="StreamingMovies">Streaming Movies</label>
+                  <select id="StreamingMovies" name="StreamingMovies" class="internet-addon">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Kontrak & Tagihan -->
+            <div class="form-section">
+              <h3 class="section-title">3. Kontrak, Pembayaran &amp; Ambang Keputusan</h3>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="Contract">Jenis Kontrak</label>
+                  <select id="Contract" name="Contract">
+                    <option value="Month-to-month">Month-to-month</option>
+                    <option value="One year">One year</option>
+                    <option value="Two year">Two year</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="PaperlessBilling">Paperless Billing</label>
+                  <select id="PaperlessBilling" name="PaperlessBilling">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="PaymentMethod">Metode Pembayaran</label>
+                  <select id="PaymentMethod" name="PaymentMethod">
+                    <option value="Electronic check">Electronic check</option>
+                    <option value="Mailed check">Mailed check</option>
+                    <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                    <option value="Credit card (automatic)">Credit card (automatic)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="MonthlyCharges">Tagihan Bulanan ($)</label>
+                  <input type="number" id="MonthlyCharges" name="MonthlyCharges" min="0" max="250" step="0.5" value="75.0" />
+                </div>
+                <div class="field">
+                  <div class="label-row">
+                    <label for="TotalCharges">Total Tagihan ($)</label>
+                    <label class="checkbox-inline">
+                      <input type="checkbox" id="autoTotal" checked />
+                      Auto
+                    </label>
+                  </div>
+                  <input type="number" id="TotalCharges" name="TotalCharges" min="0" max="20000" step="10" value="450.0" />
+                </div>
+                <div class="field">
+                  <div class="label-row">
+                    <label for="singleThreshold">Decision Threshold</label>
+                    <span class="value-readout mono" id="singleThresholdVal">0.50</span>
+                  </div>
+                  <input type="range" id="singleThreshold" name="threshold" min="0.10" max="0.90" step="0.05" value="0.50" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btnPredict" class="btn btn-primary btn-lg">
+                Jalankan Prediksi Model
+              </button>
+            </div>
+          </form>
+
+          <!-- Result Column -->
+          <div class="result-column">
+            <div class="card result-card" id="resultCard">
+              <div class="card-header">
+                <h2>Hasil Prediksi</h2>
+                <span class="badge" id="riskBadge">Menunggu Uji</span>
+              </div>
+
+              <!-- Linear Probability Meter -->
+              <div class="prob-summary">
+                <div class="prob-header">
+                  <div>
+                    <span class="prob-caption">Probabilitas Churn</span>
+                    <div class="prob-pct mono" id="probPct">--%</div>
+                  </div>
+                  <div class="prob-verdict" id="predLabel">Menunggu prediksi</div>
+                </div>
+                <div class="prob-meter-track">
+                  <div class="prob-meter-fill" id="probBarFill"></div>
+                  <div class="prob-meter-tick" id="thresholdMarker" title="Decision Threshold: 0.50"></div>
+                </div>
+                <div class="prob-meter-scale mono">
+                  <span>0%</span>
+                  <span>25%</span>
+                  <span>50%</span>
+                  <span>75%</span>
+                  <span>100%</span>
+                </div>
+              </div>
+
+              <!-- Ground Truth Match Indicator (when testing a real sample) -->
+              <div id="groundTruthCompare" class="gt-compare hidden"></div>
+
+              <!-- Engineered Features -->
+              <div class="engineered-grid">
+                <div class="mini-stat">
+                  <span class="mini-stat-label">AvgMonthlySpend</span>
+                  <strong class="mono" id="feAvgSpend">-</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Tenure Group</span>
+                  <strong class="mono" id="feTenureGroup">-</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">TotalServices</span>
+                  <strong class="mono" id="feTotalServices">-</strong>
+                </div>
+              </div>
+
+              <!-- Local Feature Contributions -->
+              <div class="subcard">
+                <div class="subcard-header">
+                  <h3>Kontribusi Fitur (Log-Odds)</h3>
+                  <span class="muted-xs">Faktor pendorong prediksi</span>
+                </div>
+                <div class="contrib-legend">
+                  <span><i class="dot dot-danger"></i> Menaikkan Risiko Churn</span>
+                  <span><i class="dot dot-success"></i> Menurunkan Risiko Churn</span>
+                </div>
+                <div id="contribList" class="contrib-list">
+                  <p class="empty-note">Jalankan prediksi untuk melihat faktor yang paling memengaruhi pelanggan ini.</p>
+                </div>
+              </div>
+
+              <!-- Recommendations -->
+              <div class="subcard">
+                <div class="subcard-header">
+                  <h3>Rekomendasi Retensi</h3>
+                </div>
+                <div id="recList" class="rec-list">
+                  <p class="empty-note">Rekomendasi otomatis akan muncul di sini.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: BATCH & DATASET TESTING ==================== -->
+      <section id="tab-batch" class="tab-panel">
+        <div class="batch-controls-grid">
+          <!-- Built-in Dataset Testing -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Pengujian Dataset Proyek</h2>
+                <p class="muted">Evaluasi model langsung terhadap Testing Set (20% stratified split) atau sampel acak dataset.</p>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="batchMode">Sumber Data</label>
+                <select id="batchMode">
+                  <option value="test_split">Testing Set (20% - 1.407 baris)</option>
+                  <option value="random_sample">Sampel Acak Full Dataset</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="batchSampleSize">Jumlah Baris Uji</label>
+                <select id="batchSampleSize">
+                  <option value="100">100 pelanggan</option>
+                  <option value="250">250 pelanggan</option>
+                  <option value="500">500 pelanggan</option>
+                  <option value="1407" selected>Semua Testing Set (1.407)</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <div class="label-row">
+                  <label for="batchThreshold">Decision Threshold</label>
+                  <span class="value-readout mono" id="batchThresholdVal">0.50</span>
+                </div>
+                <input type="range" id="batchThreshold" min="0.10" max="0.90" step="0.05" value="0.50" />
+              </div>
+            </div>
+            <button type="button" id="btnRunDatasetTest" class="btn btn-primary btn-block">
+              Jalankan Pengujian Dataset
+            </button>
+          </div>
+
+          <!-- CSV Upload Testing -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Unggah Berkas CSV</h2>
+                <p class="muted">Unggah berkas CSV dengan 19 kolom atribut Telco Churn (opsional kolom <code>Churn</code> untuk evaluasi metrik).</p>
+              </div>
+            </div>
+            <label for="csvFileInput" class="dropzone" id="csvDropzone">
+              <input type="file" id="csvFileInput" accept=".csv" hidden />
+              <div class="dropzone-title" id="csvFileName">Klik atau seret berkas .CSV ke sini</div>
+              <div class="dropzone-sub">Format kompatibel dengan WA_Fn-UseC_-Telco-Customer-Churn.csv</div>
+            </label>
+            <button type="button" id="btnUploadCsv" class="btn btn-secondary btn-block" disabled>
+              Proses Berkas CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Batch Results Area -->
+        <div id="batchResultsArea" class="hidden">
+          <!-- KPI Summary Row -->
+          <div class="kpi-grid" id="batchKpiGrid"></div>
+
+          <!-- Batch Evaluation (only if actual Churn column exists) -->
+          <div id="batchEvalCard" class="card section-gap hidden">
+            <div class="card-header">
+              <div>
+                <h2>Evaluasi Prediksi terhadap Label Aktual</h2>
+                <p class="muted">Dihitung otomatis karena dataset uji memiliki kolom label <code>Churn</code>.</p>
+              </div>
+            </div>
+            <div class="eval-split">
+              <div class="metrics-strip" id="batchMetricsStrip"></div>
+              <div class="cm-container" id="batchConfusionMatrix"></div>
+            </div>
+          </div>
+
+          <!-- Table Card -->
+          <div class="card section-gap">
+            <div class="card-header table-toolbar">
+              <div>
+                <h2>Daftar Hasil Prediksi</h2>
+                <p class="muted" id="tableCountInfo">Menampilkan 0 baris</p>
+              </div>
+              <div class="table-actions">
+                <input type="text" id="tableSearch" class="input-compact" placeholder="Cari Customer ID / Kontrak..." />
+                <select id="tableFilter" class="select-compact">
+                  <option value="all">Semua Hasil</option>
+                  <option value="churn">Prediksi: Churn</option>
+                  <option value="stay">Prediksi: Tidak Churn</option>
+                  <option value="wrong">Prediksi Meleset (FP/FN)</option>
+                </select>
+                <button type="button" id="btnDownloadCsv" class="btn btn-secondary btn-sm">
+                  Unduh CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Customer ID</th>
+                    <th>Tenure</th>
+                    <th>Kontrak</th>
+                    <th>Internet</th>
+                    <th>Tagihan/Bln</th>
+                    <th>Probabilitas</th>
+                    <th>Prediksi</th>
+                    <th>Aktual</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="batchTableBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar" id="paginationBar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: MODEL EVALUATION & THRESHOLD LAB ==================== -->
+      <section id="tab-eval" class="tab-panel">
+        <!-- Interactive Threshold Lab -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Simulasi Ambang Keputusan (Testing Set, n = 1.407)</h2>
+              <p class="muted">Geser decision threshold untuk mengamati trade-off antara <strong>Precision</strong> dan <strong>Recall</strong> secara langsung pada model terbaik.</p>
+            </div>
+            <div class="threshold-readout mono">Threshold: <strong id="labThresholdDisplay">0.50</strong></div>
+          </div>
+
+          <div class="slider-box">
+            <input type="range" id="labThresholdSlider" min="0.10" max="0.90" step="0.01" value="0.50" />
+            <div class="range-marks">
+              <span>0.10 (Recall Maks)</span>
+              <span style="left: 25%;">0.30</span>
+              <span style="left: 50%;">0.50 (Default)</span>
+              <span style="left: 75%;">0.70</span>
+              <span>0.90 (Precision Maks)</span>
+            </div>
+          </div>
+
+          <div class="eval-split section-gap">
+            <div class="metrics-strip" id="labMetricsStrip"></div>
+            <div class="cm-container" id="labConfusionMatrix"></div>
+          </div>
+        </div>
+
+        <!-- Model Comparison & Top 10 Feature Importance -->
+        <div class="eval-two-col section-gap">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Perbandingan Model Klasifikasi</h2>
+                <p class="muted">Hasil 5-Fold Cross-Validation dan Testing Set dari <code>hasil_evaluasi.json</code>.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>CV ROC-AUC</th>
+                    <th>Test ROC-AUC</th>
+                    <th>Test F1</th>
+                    <th>Test Recall</th>
+                    <th>Test Acc</th>
+                  </tr>
+                </thead>
+                <tbody id="modelCompBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>10 Fitur Paling Berpengaruh</h2>
+                <p class="muted">Permutation Importance (penurunan rata-rata ROC-AUC pada Testing Set).</p>
+              </div>
+            </div>
+            <div id="featImpList" class="feat-imp-list"></div>
+          </div>
+        </div>
+
+        <!-- Figures Gallery -->
+        <div class="card section-gap">
+          <div class="card-header">
+            <div>
+              <h2>Grafik Eksplorasi Data dan Evaluasi</h2>
+              <p class="muted">Klik gambar untuk memperbesar grafik resolusi tinggi dari <code>outputs/figures/</code>.</p>
+            </div>
+          </div>
+          <div id="figuresGallery" class="figures-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal for Figures -->
+  <div id="lightboxModal" class="lightbox hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-content">
+      <div class="lightbox-header">
+        <strong id="lightboxTitle">Grafik</strong>
+        <button type="button" id="lightboxClose" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Visualisasi Evaluasi" />
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="static/app.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+{
+  "environment": {
+    "python_version": "3.14.7",
+    "os": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "cpu_cores_logical": 16,
+    "ram_total": "19.71 GB",
+    "libraries": {
+      "pandas": "3.1.1",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.11.2",
+      "seaborn": "0.13.2",
+      "joblib": "1.6.0"
+    }
+  },
+  "best_candidate": "LogisticRegression",
+  "tuned_model_name": "LogisticRegression_Tuned",
+  "models": {
+    "LogisticRegression": {
+      "cv_5fold": {
+        "cv_accuracy_mean": 0.7561,
+        "cv_precision_mean": 0.5274,
+        "cv_recall_mean": 0.7953,
+        "cv_f1_mean": 0.6342,
+        "cv_roc_auc_mean": 0.849,
+        "cv_accuracy_std": 0.0054,
+        "cv_precision_std": 0.0072,
+        "cv_recall_std": 0.0058,
+        "cv_f1_std": 0.0052,
+        "cv_roc_auc_std": 0.0054
+      },
+      "train": {
+        "accuracy": 0.7609,
+        "precision": 0.5331,
+        "recall": 0.8087,
+        "f1_score": 0.6426,
+        "roc_auc": 0.8541,
+        "tp": 1209,
+        "tn": 3071,
+        "fp": 1059,
+        "fn": 286
+      },
+      "test": {
+        "accuracy": 0.7292,
+        "precision": 0.4941,
+        "recall": 0.7888,
+        "f1_score": 0.6076,
+        "roc_auc": 0.8374,
+        "tp": 295,
+        "tn": 731,
+        "fp": 302,
+        "fn": 79
+      }
+    },
+    "RandomForestClassifier": {
+      "cv_5fold": {
+        "cv_accuracy_mean": 0.7794,
+        "cv_precision_mean": 0.5758,
+        "cv_recall_mean": 0.6455,
+        "cv_f1_mean": 0.6084,
+        "cv_roc_auc_mean": 0.8309,
+        "cv_accuracy_std": 0.0041,
+        "cv_precision_std": 0.0067,
+        "cv_recall_std": 0.0253,
+        "cv_f1_std": 0.0124,
+        "cv_roc_auc_std": 0.0075
+      },
+      "train": {
+        "accuracy": 0.995,
+        "precision": 0.9816,
+        "recall": 1.0,
+        "f1_score": 0.9907,
+        "roc_auc": 1.0,
+        "tp": 1495,
+        "tn": 4102,
+        "fp": 28,
+        "fn": 0
+      },
+      "test": {
+        "accuracy": 0.7733,
+        "precision": 0.5621,
+        "recall": 0.6658,
+        "f1_score": 0.6095,
+        "roc_auc": 0.8215,
+        "tp": 249,
+        "tn": 839,
+        "fp": 194,
+        "fn": 125
+      }
+    },
+    "HistGradientBoostingClassifier": {
+      "cv_5fold": {
+        "cv_accuracy_mean": 0.7653,
+        "cv_precision_mean": 0.5438,
+        "cv_recall_mean": 0.7298,
+        "cv_f1_mean": 0.6231,
+        "cv_roc_auc_mean": 0.8384,
+        "cv_accuracy_std": 0.0052,
+        "cv_precision_std": 0.0083,
+        "cv_recall_std": 0.0102,
+        "cv_f1_std": 0.0053,
+        "cv_roc_auc_std": 0.0046
+      },
+      "train": {
+        "accuracy": 0.8601,
+        "precision": 0.6667,
+        "recall": 0.9472,
+        "f1_score": 0.7825,
+        "roc_auc": 0.9503,
+        "tp": 1416,
+        "tn": 3422,
+        "fp": 708,
+        "fn": 79
+      },
+      "test": {
+        "accuracy": 0.7463,
+        "precision": 0.5155,
+        "recall": 0.754,
+        "f1_score": 0.6124,
+        "roc_auc": 0.8307,
+        "tp": 282,
+        "tn": 768,
+        "fp": 265,
+        "fn": 92
+      }
+    },
+    "LogisticRegression_Tuned": {
+      "best_params": {
+        "C": 0.5,
+        "solver": "liblinear"
+      },
+      "cv_best_roc_auc": 0.849,
+      "cv_5fold": {
+        "cv_accuracy_mean": 0.7563,
+        "cv_precision_mean": 0.5276,
+        "cv_recall_mean": 0.796,
+        "cv_f1_mean": 0.6345,
+        "cv_roc_auc_mean": 0.849,
+        "cv_accuracy_std": 0.0061,
+        "cv_precision_std": 0.008,
+        "cv_recall_std": 0.0042,
+        "cv_f1_std": 0.0061,
+        "cv_roc_auc_std": 0.0055
+      },
+      "train": {
+        "accuracy": 0.7605,
+        "precision": 0.5329,
+        "recall": 0.8027,
+        "f1_score": 0.6405,
+        "roc_auc": 0.854,
+        "tp": 1200,
+        "tn": 3078,
+        "fp": 1052,
+        "fn": 295
+      },
+      "test": {
+        "accuracy": 0.7321,
+        "precision": 0.4975,
+        "recall": 0.7888,
+        "f1_score": 0.6101,
+        "roc_auc": 0.8376,
+        "tp": 295,
+        "tn": 735,
+        "fp": 298,
+        "fn": 79
+      }
+    }
+  },
+  "top_10_features": [
+    {
+      "feature": "num__tenure",
+      "importance_mean": 0.09652,
+      "importance_std": 0.0109
+    },
+    {
+      "feature": "num__AvgMonthlySpend",
+      "importance_mean": 0.07252,
+      "importance_std": 0.00758
+    },
+    {
+      "feature": "cat__InternetService_Fiber optic",
+      "importance_mean": 0.04313,
+      "importance_std": 0.00694
+    },
+    {
+      "feature": "cat__Contract_Two year",
+      "importance_mean": 0.04185,
+      "importance_std": 0.00733
+    },
+    {
+      "feature": "num__MonthlyCharges",
+      "importance_mean": 0.0161,
+      "importance_std": 0.00463
+    },
+    {
+      "feature": "cat__Contract_One year",
+      "importance_mean": 0.011,
+      "importance_std": 0.00312
+    },
+    {
+      "feature": "num__TotalCharges",
+      "importance_mean": 0.00847,
+      "importance_std": 0.00305
+    },
+    {
+      "feature": "num__TotalServices",
+      "importance_mean": 0.00382,
+      "importance_std": 0.00175
+    },
+    {
+      "feature": "cat__TechSupport_Yes",
+      "importance_mean": 0.00368,
+      "importance_std": 0.00122
+    },
+    {
+      "feature": "cat__PaymentMethod_Electronic check",
+      "importance_mean": 0.00365,
+      "importance_std": 0.00192
+    }
+  ]
+}

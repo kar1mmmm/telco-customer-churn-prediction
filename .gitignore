@@ -1,0 +1,55 @@
+# ==========================================
+# Sensitive & Server Credentials
+# ==========================================
+vps/
+*.pem
+*.key
+password.txt
+.env
+.env.*
+
+# ==========================================
+# Python Bytecode & Environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+.ipynb_checkpoints/
+
+# ==========================================
+# Large Media, Archives & Duplicate Bundles
+# ==========================================
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.zip
+*.rar
+*.7z
+Program/
+2511532029_Abdul Karim Algazali_PDS A/
+
+# ==========================================
+# Drafts, Templates & Personal Notes
+# ==========================================
+~$*
+draft_*.md
+catatan_sumber.md
+Template Laporan Individu Data Science.docx
+Laporan_Akhir_DS_*.docx
+PPT_*.pptx
+web_interface/Tutor+scriptDemo.txt
+
+# ==========================================
+# IDE & OS Files
+# ==========================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
